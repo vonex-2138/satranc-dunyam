@@ -3,37 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2232%22 fill=%22%23315c48%22/><text x=%2232%22 y=%2245%22 text-anchor=%22middle%22 font-size=%2242%22 fill=%22white%22>♞</text></svg>">
 <title>Satranç Dünyam</title>
 <style>
-:root{--bg:#e7eef0;--ink:#14323a;--light:#f3efe0;--dark:#3f7d78;--mark:#f2b632}
-@media(prefers-color-scheme:dark){:root{--bg:#10252b;--ink:#e7eef0}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:16px}
-h1{margin:4px 0 8px;font-size:2rem}
-#status{min-height:1.4em;margin:0 0 12px}
-#board{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);width:min(94vw,70vh,520px);aspect-ratio:1;border:4px solid var(--ink)}
-.sq{border:0;padding:0;min-width:0;min-height:0;font-size:min(8.6vw,6.4vh,48px);line-height:1;cursor:pointer;background:var(--light);color:#111}
-.d{background:var(--dark)}
-.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
-.sel{background:var(--mark)}
-.hint{box-shadow:inset 0 0 0 4px var(--mark)}
-.bar{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.bar button,select{font:inherit;padding:8px 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px}
-select option{color:#111}
+:root{
+  --page:#f3efe6;--panel:#fffdf7;--ink:#172b25;--muted:#738078;
+  --green:#315c48;--green-2:#517761;--gold:#d7a94f;
+  --light:#efe9dc;--dark:#66806e;--mark:#efbd56;
+  --border:rgba(23,43,37,.12);--shadow:0 18px 50px rgba(31,48,40,.12)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:
+    radial-gradient(circle at top left,rgba(215,169,79,.10),transparent 28rem),
+    var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
+}
+button,select{font:inherit}
+.shell{width:min(1180px,calc(100% - 32px));margin:auto}
+header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:11px;font-family:Georgia,serif;font-size:21px;font-weight:700}
+.brand-mark{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-size:23px;box-shadow:0 6px 16px rgba(49,92,72,.18)}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer}
+.main{display:grid;grid-template-columns:minmax(0,720px) 300px;gap:28px;align-items:start;padding:32px 0 48px}
+.game-card{padding:18px;border:1px solid var(--border);border-radius:22px;background:rgba(255,253,247,.78);box-shadow:var(--shadow)}
+.game-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px}
+.turn-wrap{display:flex;align-items:center;gap:10px}
+.turn-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(215,169,79,.13)}
+#status{margin:0;font-size:14px;font-weight:750}
+.move-count{font-size:12px;color:var(--muted)}
+#board{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid rgba(23,43,37,.16)}
+.sq{position:relative;border:0;padding:0;min-width:0;min-height:0;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(30px,7.2vw,66px);line-height:1;cursor:pointer;background:var(--light);color:#182820;transition:filter .12s ease}
+.sq.d{background:var(--dark)}
+.sq.w{color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.32)}
+.sq:hover{filter:brightness(.97)}
+.sq.sel{background:var(--mark)}
+.sq.hint:after{content:"";position:absolute;width:20%;height:20%;border-radius:50%;background:rgba(215,169,79,.72);left:40%;top:40%;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.panel{border:1px solid var(--border);border-radius:18px;background:var(--panel);padding:18px;box-shadow:0 8px 28px rgba(31,48,40,.06)}
+.panel-label{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.control-row.three{grid-template-columns:1.35fr 1fr 1fr}
+.control-row button,.control-row select{height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--ink);padding:0 10px;cursor:pointer}
+.control-row button:hover,.control-row select:hover{border-color:var(--green-2)}
+.control-row button:disabled{opacity:.45;cursor:not-allowed}
+.dark-theme{--page:#18241f;--panel:#22312a;--ink:#edf3ef;--muted:#aab8b0;--border:rgba(237,243,239,.12);--light:#d9d2bf;--dark:#557162;--shadow:0 18px 50px rgba(0,0,0,.22)}
+.dark-theme .control-row button,.dark-theme .control-row select{background:#2a3b33;color:var(--ink)}
+.dark-theme .avatar{background:#3c5145;color:#edf3ef}
+.dark-theme .move{background:#2a3b33}
+.dark-theme .move.last{background:rgba(215,169,79,.24)}
+.player{display:flex;align-items:center;justify-content:space-between}
+.player-info{display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#dde5df;color:var(--green);font-weight:800}
+.avatar.ai{background:var(--green);color:#fff}
+.player-name{font-size:14px;font-weight:800}
+.player-meta{margin-top:3px;font-size:12px;color:var(--muted)}
+.piece-score{font-size:13px;color:var(--muted)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.history{height:170px;overflow:auto}
+.history-empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px}
+.moves{display:grid;grid-template-columns:30px 1fr 1fr;gap:7px 8px;font-size:13px}
+.move-no{color:var(--muted)}
+.move{padding:5px 7px;border-radius:6px;background:#f5f3ec}
+.move.last{background:rgba(215,169,79,.22);font-weight:800}
+.mobile-controls{display:none}
+@media(max-width:880px){
+  .main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.history-panel{grid-column:1/-1}.history{height:120px}
+}
+@media(max-width:560px){
+  .shell{width:min(100% - 20px,1180px)}header{height:64px}.brand{font-size:18px}.main{padding:16px 0 28px}.game-card{padding:8px;border-radius:16px}
+  .game-head{height:38px}.sidebar{grid-template-columns:1fr}.panel{padding:14px}.move-count{display:none}
+  .sq{font-size:clamp(28px,10vw,48px)}.mobile-controls{display:flex;gap:8px;margin-top:10px}.mobile-controls button{flex:1;height:42px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--ink)}
+}
 </style>
 </head>
 <body>
-<h1>Satranç Dünyam</h1>
-<p id="status" aria-live="polite"></p>
-<div id="board"></div>
-<div class="bar">
-  <select id="mode" aria-label="Oyun türü">
-    <option value="ai">Bilgisayara karşı</option>
-    <option value="two">İki kişilik</option>
-  </select>
-  <button id="undo">Geri al</button>
-  <button id="reset">Yeni oyun</button>
+<header class="shell">
+  <div class="brand"><span class="brand-mark">♞</span><span>Satranç Dünyam</span></div>
+  <div class="header-actions"><button class="icon-btn" id="theme" aria-label="Tema">◐</button></div>
+</header>
+<main class="shell main">
+  <section class="game-card" aria-label="Satranç tahtası">
+    <div class="game-head">
+      <div class="turn-wrap"><span class="turn-dot"></span><p id="status" aria-live="polite"></p></div>
+      <span class="move-count" id="move-count"></span>
+    </div>
+    <div id="board"></div>
+  </section>
+  <aside class="sidebar">
+    <section class="panel">
+      <p class="panel-label">Oyun</p>
+      <div class="control-row three">
+        <select id="mode" aria-label="Oyun türü">
+          <option value="ai">Bilgisayara karşı</option>
+          <option value="two">İki kişilik</option>
+        </select>
+        <button id="undo">Geri al</button>
+        <button id="reset">Yeni oyun</button>
+      </div>
+      <div class="divider"></div>
+      <div class="player">
+        <div class="player-info"><span class="avatar ai">B</span><div><div class="player-name">Bilgisayar</div><div class="player-meta">Siyah</div></div></div>
+        <span class="piece-score" id="black-score"></span>
+      </div>
+      <div class="divider"></div>
+      <div class="player">
+        <div class="player-info"><span class="avatar">S</span><div><div class="player-name">Sen</div><div class="player-meta">Beyaz</div></div></div>
+        <span class="piece-score" id="white-score"></span>
+      </div>
+    </section>
+    <section class="panel history-panel">
+      <p class="panel-label">Hamleler</p>
+      <div class="history" id="history"></div>
+    </section>
+  </aside>
+</main>
+<div class="shell mobile-controls">
+  <button id="undo-mobile">Geri al</button>
+  <button id="reset-mobile">Yeni oyun</button>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="chess.js"></script>
 <script>
 const game = new Chess();
 const $ = id => document.getElementById(id);
@@ -51,6 +140,7 @@ function draw(){
       + (name===selected ? ' sel' : '') + (targets.includes(name) ? ' hint' : '');
     b.textContent = piece ? icons[piece.type] + '\uFE0E' : '';
     b.setAttribute('aria-label', name);
+    b.setAttribute('title', name);
     b.onclick = () => click(name);
     $('board').appendChild(b);
   }));
@@ -59,6 +149,35 @@ function draw(){
     game.in_checkmate() ? 'Şah mat! ' + (game.turn()==='w' ? 'Siyah' : 'Beyaz') + ' kazandı.' :
     game.in_draw() || game.in_stalemate() || game.in_threefold_repetition() ? 'Oyun berabere.' :
     side + ' oynuyor' + (game.in_check() ? ' (şah!)' : '');
+  drawHistory();
+  drawScores();
+  const moves = game.history().length;
+  $('move-count').textContent = moves ? moves + ' hamle' : 'Yeni oyun';
+}
+
+function drawHistory(){
+  const moves = game.history();
+  if(!moves.length){
+    $('history').innerHTML = '<div class="history-empty">Henüz hamle yapılmadı.</div>';
+    return;
+  }
+  let html = '<div class="moves">';
+  for(let i=0;i<moves.length;i+=2){
+    html += '<span class="move-no">' + (i/2+1) + '</span>';
+    html += '<span class="move' + (i===moves.length-1 ? ' last' : '') + '">' + moves[i] + '</span>';
+    if(moves[i+1]) html += '<span class="move' + (i+1===moves.length-1 ? ' last' : '') + '">' + moves[i+1] + '</span>';
+    else html += '<span></span>';
+  }
+  html += '</div>';
+  $('history').innerHTML = html;
+  $('history').scrollTop = $('history').scrollHeight;
+}
+
+function drawScores(){
+  let totals = {w:0,b:0};
+  game.board().forEach(row=>row.forEach(p=>{ if(p) totals[p.color]+=value[p.type]; }));
+  $('white-score').textContent = totals.w ? '+' + totals.w/100 : '0';
+  $('black-score').textContent = totals.b ? '+' + totals.b/100 : '0';
 }
 
 function computerTurn(){ return $('mode').value==='ai' && game.turn()==='b' && !game.game_over(); }
@@ -121,7 +240,14 @@ $('undo').onclick = () => {
   selected = null; draw();
 };
 $('reset').onclick = () => { clearTimeout(timer); game.reset(); selected = null; draw(); };
+$('undo-mobile').onclick = () => $('undo')?.click();
+$('reset-mobile').onclick = () => $('reset').click();
 $('mode').onchange = () => { selected = null; draw(); schedule(); };
+$('theme').onclick = () => {
+  document.body.classList.toggle('dark-theme');
+  localStorage.setItem('theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+};
+if(localStorage.getItem('theme')==='dark') document.body.classList.add('dark-theme');
 draw();
 </script>
 </body>
